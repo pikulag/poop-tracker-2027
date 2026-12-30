@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 Log — Digestive Health Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            earth: {
+              100: '#f5f0eb',
+              200: '#e6dcd0',
+              600: '#8c6d4f',
+              800: '#5c432d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Smooth tap targets and clean scrollbars */
+    * { -webkit-tap-highlight-color: transparent; }
+    body { padding-bottom: 5.5rem; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 min-h-screen font-sans transition-colors duration-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-stone-900/85 backdrop-blur-md border-b border-stone-200 dark:border-stone-800">
+    <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm font-bold text-sm">
+          27
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">2027 Log</h1>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 font-medium">Digestive Health Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Quick Sample Data Indicator / Count -->
+        <span id="header-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">
+          0 logs
+        </span>
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" aria-label="Toggle Dark Mode" class="p-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- ==================== TAB 1: QUICK LOG ==================== -->
+    <section id="tab-log" class="animate-fade space-y-5">
+
+      <!-- Date & Time Card -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Date & Time</label>
+          <button id="btn-set-now" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">Set Now</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input type="date" id="input-date" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="time" id="input-time" class="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+
+      <!-- Bristol Stool Scale Selector -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+        <div class="flex items-center justify-between mb-3">
+          <label class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">Bristol Stool Scale</label>
+          <span id="bristol-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Type 4 • Ideal</span>
+        </div>
+        <div id="bristol-grid" class="grid grid-cols-1 gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Color Selector -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">Color</label>
+        <div id="color-pills" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Urgency & Effort -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">Urgency</label>
+          <div id="urgency-group" class="grid grid-cols-3 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">Effort / Completeness</label>
+          <div id="effort-group" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+        <label for="input-notes" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">Quick Notes</label>
+        <textarea id="input-notes" rows="2" placeholder="Coffee, spicy food, hydration, travel, meds..." class="w-full px-3 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+        <!-- Quick tag chips -->
+        <div class="flex flex-wrap gap-1.5 mt-2.5">
+          <button type="button" class="note-chip text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">+ Coffee</button>
+          <button type="button" class="note-chip text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">+ Spicy</button>
+          <button type="button" class="note-chip text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">+ Hydrated</button>
+          <button type="button" class="note-chip text-xs px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700">+ Fiber</button>
+        </div>
+      </div>
+
+      <!-- Primary Log Button -->
+      <div class="pt-1 pb-4 space-y-2">
+        <button id="btn-submit" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span id="btn-submit-text">Log Entry</span>
+        </button>
+        <button id="btn-cancel-edit" class="hidden w-full py-2.5 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-semibold text-sm transition">
+          Cancel Edit
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DASHBOARD / ANALYTICS ==================== -->
+    <section id="tab-dashboard" class="hidden animate-fade space-y-5">
+
+      <!-- Summary Stat Cards -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+          <p class="text-xs font-medium text-stone-500 dark:text-stone-400">Total Logs</p>
+          <p id="stat-total" class="text-2xl font-extrabold mt-1">0</p>
+          <p class="text-[11px] text-stone-400 mt-0.5">All recorded entries</p>
+        </div>
+        <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+          <p class="text-xs font-medium text-stone-500 dark:text-stone-400">Healthy Range</p>
+          <p id="stat-healthy" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0%</p>
+          <p class="text-[11px] text-stone-400 mt-0.5">Types 3 & 4</p>
+        </div>
+        <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+          <p class="text-xs font-medium text-stone-500 dark:text-stone-400">Monthly Avg</p>
+          <p id="stat-monthly" class="text-2xl font-extrabold mt-1">0</p>
+          <p class="text-[11px] text-stone-400 mt-0.5">Logs / active month</p>
+        </div>
+        <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+          <p class="text-xs font-medium text-stone-500 dark:text-stone-400">Most Common</p>
+          <p id="stat-common" class="text-2xl font-extrabold mt-1">—</p>
+          <p class="text-[11px] text-stone-400 mt-0.5">Bristol type</p>
+        </div>
+      </div>
+
+      <!-- Bristol Distribution Bar Chart -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold">Bristol Scale Distribution</h2>
+          <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">● Types 3–4 Ideal</span>
+        </div>
+        <div id="bristol-chart" class="space-y-2.5">
+          <!-- Bars populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Recent Entries List -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold">Recent Entries</h2>
+          <span id="recent-count" class="text-xs text-stone-400">0 entries</span>
+        </div>
+        <div id="entries-list" class="space-y-2.5">
+          <!-- Entries populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXPORT FOR CHAT ==================== -->
+    <section id="tab-export" class="hidden animate-fade space-y-5">
+
+      <!-- Chat Analysis Card -->
+      <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-md">
+        <div class="flex items-start justify-between">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight">Ready for Chat Analysis</h2>
+            <p class="text-xs text-emerald-100 mt-1 leading-relaxed">
+              Copy your structured 2027 report and paste it directly into Gemini chat for trends, hydration insights, and pattern analysis.
+            </p>
+          </div>
+          <div class="p-2.5 bg-white/15 rounded-xl">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          </div>
+        </div>
+        <button id="btn-copy-summary" class="mt-4 w-full py-3.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 font-bold text-sm shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copy Summary for Chat
+        </button>
+      </div>
+
+      <!-- Report Preview -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">Report Preview</label>
+        <textarea id="export-preview" readonly rows="10" class="w-full p-3 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 font-mono text-[11px] leading-relaxed text-stone-700 dark:text-stone-300 focus:outline-none"></textarea>
+      </div>
+
+      <!-- Secondary Actions -->
+      <div class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/80 dark:border-stone-800 space-y-2.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1">Data Tools</label>
+        <button id="btn-download-csv" class="w-full py-3 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 font-semibold text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download CSV
+        </button>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btn-load-sample" class="py-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/30 font-semibold text-xs border border-amber-200/60 dark:border-amber-800/40 transition">
+            Load Sample Data
+          </button>
+          <button id="btn-clear-all" class="py-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/30 font-semibold text-xs border border-rose-200/60 dark:border-rose-800/40 transition">
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Confirm Modal (No browser confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-stone-900 rounded-2xl p-5 max-w-xs w-full shadow-xl border border-stone-200 dark:border-stone-800 space-y-4">
+      <h3 id="modal-title" class="text-base font-bold">Are you sure?</h3>
+      <p id="modal-desc" class="text-sm text-stone-600 dark:text-stone-400">This action cannot be undone.</p>
+      <div class="flex gap-2">
+        <button id="modal-cancel" class="flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 font-semibold text-sm">Cancel</button>
+        <button id="modal-confirm" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200 transform translate-y-2">
+    <div class="px-4 py-2.5 rounded-full bg-stone-900 dark:bg-white text-white dark:text-stone-900 text-xs font-semibold shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-text">Saved!</span>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border-t border-stone-200 dark:border-stone-800">
+    <div class="max-w-lg mx-auto grid grid-cols-3 h-16 px-2">
+      <button data-tab="log" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span class="text-[11px]">Quick Log</span>
+      </button>
+      <button data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-stone-500 dark:text-stone-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[11px]">Dashboard</span>
+      </button>
+      <button data-tab="export" class="nav-btn flex flex-col items-center justify-center gap-1 text-stone-500 dark:text-stone-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        <span class="text-[11px]">Export</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ==================== CONSTANTS & DEFINITIONS ====================
+    const STORAGE_KEY = 'poop_tracker_2027_entries';
+
+    const BRISTOL_TYPES = [
+      { type: 1, title: 'Separate hard lumps', status: 'Constipated', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', icon: '● ● ●' },
+      { type: 2, title: 'Lumpy & sausage-like', status: 'Mildly Constipated', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', icon: '⬬⬬⬬' },
+      { type: 3, title: 'Sausage with cracks', status: 'Healthy', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', icon: '▰▰▰' },
+      { type: 4, title: 'Smooth, soft snake', status: 'Ideal', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', icon: '━━━' },
+      { type: 5, title: 'Soft blobs, clear edges', status: 'Lacking Fiber', badge: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300', icon: '◒ ◒ ◒' },
+      { type: 6, title: 'Mushy, fluffy pieces', status: 'Mild Diarrhea', badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300', icon: '≈≈≈' },
+      { type: 7, title: 'Entirely liquid', status: 'Diarrhea', badge: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', icon: '〰〰' },
+    ];
+
+    const COLORS = [
+      { name: 'Brown', hex: '#7c4d25' },
+      { name: 'Dark Brown', hex: '#4a2c11' },
+      { name: 'Light Brown', hex: '#b07d4f' },
+      { name: 'Yellow', hex: '#ca9a2e' },
+      { name: 'Green', hex: '#4d6b3c' },
+      { name: 'Black', hex: '#1c1917' },
+      { name: 'Red', hex: '#b91c1c' },
+    ];
+
+    const URGENCIES = ['Low', 'Medium', 'High'];
+    const EFFORTS = ['Easy', 'Straining', 'Incomplete'];
+
+    // ==================== STATE ====================
+    let entries = [];
+    let selectedBristol = 4;
+    let selectedColor = 'Brown';
+    let selectedUrgency = 'Low';
+    let selectedEffort = ['Easy'];
+    let editingId = null;
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadEntries();
+      initTheme();
+      setDateTimeNow();
+      renderBristolButtons();
+      renderColorPills();
+      renderUrgencyButtons();
+      renderEffortButtons();
+      bindEvents();
+      refreshUI();
+    });
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        entries = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        entries = [];
+      }
+    }
+
+    function saveEntries() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (e) {
+        showToast('Storage error — could not save');
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('poop_tracker_theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeIcons(isDark);
+    }
+
+    function updateThemeIcons(isDark) {
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+    }
+
+    function setDateTimeNow() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('input-date').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('input-time').value = `${hh}:${min}`;
+    }
+
+    // ==================== RENDER FORM CONTROLS ====================
+    function renderBristolButtons() {
+      const container = document.getElementById('bristol-grid');
+      container.innerHTML = BRISTOL_TYPES.map(item => {
+        const active = item.type === selectedBristol;
+        const isIdeal = item.type === 3 || item.type === 4;
+        return `
+          <button type="button" data-bristol="${item.type}" class="bristol-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition active:scale-[0.99] ${
+            active
+              ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 ring-1 ring-emerald-500'
+              : 'border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-800/40 hover:bg-stone-100 dark:hover:bg-stone-800'
+          }">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${
+                active
+                  ? 'bg-emerald-600 text-white'
+                  : isIdeal
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300'
+                    : 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-200'
+              }">${item.type}</span>
+              <div>
+                <div class="text-sm font-semibold leading-tight">${item.title}</div>
+                <div class="text-[11px] text-stone-500 dark:text-stone-400">${item.status}</div>
+              </div>
+            </div>
+            <span class="text-xs tracking-widest font-mono text-stone-400 dark:text-stone-500">${item.icon}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeItem = BRISTOL_TYPES.find(b => b.type === selectedBristol);
+      const badge = document.getElementById('bristol-badge');
+      badge.textContent = `Type ${activeItem.type} • ${activeItem.status}`;
+      badge.className = `text-xs font-semibold px-2 py-0.5 rounded-full ${activeItem.badge}`;
+
+      container.querySelectorAll('.bristol-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedBristol = Number(btn.dataset.bristol);
+          renderBristolButtons();
+        });
+      });
+    }
+
+    function renderColorPills() {
+      const container = document.getElementById('color-pills');
+      container.innerHTML = COLORS.map(c => {
+        const active = c.name === selectedColor;
+        return `
+          <button type="button" data-color="${c.name}" class="color-pill flex items-center gap-2 px-3 py-2 rounded-full border text-xs font-semibold transition active:scale-95 ${
+            active
+              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-500'
+              : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300'
+          }">
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background-color: ${c.hex}"></span>
+            ${c.name}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.color-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedColor = btn.dataset.color;
+          renderColorPills();
+        });
+      });
+    }
+
+    function renderUrgencyButtons() {
+      const container = document.getElementById('urgency-group');
+      container.innerHTML = URGENCIES.map(u => {
+        const active = u === selectedUrgency;
+        return `
+          <button type="button" data-urgency="${u}" class="urgency-btn py-2.5 rounded-xl border text-xs font-bold transition active:scale-95 ${
+            active
+              ? 'border-emerald-500 bg-emerald-600 text-white shadow-sm'
+              : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+          }">${u}</button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.urgency-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedUrgency = btn.dataset.urgency;
+          renderUrgencyButtons();
+        });
+      });
+    }
+
+    function renderEffortButtons() {
+      const container = document.getElementById('effort-group');
+      container.innerHTML = EFFORTS.map(e => {
+        const active = selectedEffort.includes(e);
+        return `
+          <button type="button" data-effort="${e}" class="effort-btn px-3.5 py-2 rounded-xl border text-xs font-semibold transition active:scale-95 ${
+            active
+              ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+              : 'border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+          }">${active ? '✓ ' : ''}${e}</button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.effort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.effort;
+          if (selectedEffort.includes(val)) {
+            selectedEffort = selectedEffort.filter(item => item !== val);
+          } else {
+            selectedEffort.push(val);
+          }
+          renderEffortButtons();
+        });
+      });
+    }
+
+    // ==================== EVENTS ====================
+    function bindEvents() {
+      // Theme toggle
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('poop_tracker_theme', isDark ? 'dark' : 'light');
+        updateThemeIcons(isDark);
+      });
+
+      // Set Now
+      document.getElementById('btn-set-now').addEventListener('click', () => {
+        setDateTimeNow();
+        showToast('Time updated to now');
+      });
+
+      // Note quick chips
+      document.querySelectorAll('.note-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const textarea = document.getElementById('input-notes');
+          const word = chip.textContent.replace('+ ', '').trim();
+          textarea.value = textarea.value ? `${textarea.value}, ${word}` : word;
+          textarea.focus();
+        });
+      });
+
+      // Submit Entry
+      document.getElementById('btn-submit').addEventListener('click', handleSubmit);
+      document.getElementById('btn-cancel-edit').addEventListener('click', resetForm);
+
+      // Bottom Nav Tabs
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Export actions
+      document.getElementById('btn-copy-summary').addEventListener('click', copySummaryForChat);
+      document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
+      document.getElementById('btn-load-sample').addEventListener('click', loadSampleData);
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        openConfirmModal('Clear all logs?', 'This will permanently delete all saved entries from this device.', () => {
+          entries = [];
+          saveEntries();
+          refreshUI();
+          showToast('All data cleared');
+        });
+      });
+    }
+
+    function switchTab(tabName) {
+      ['log', 'dashboard', 'export'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-emerald-600', active);
+        btn.classList.toggle('dark:text-emerald-400', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-stone-500', !active);
+        btn.classList.toggle('dark:text-stone-400', !active);
+        btn.classList.toggle('font-medium', !active);
+      });
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'export') renderExportPreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleSubmit() {
+      const date = document.getElementById('input-date').value;
+      const time = document.getElementById('input-time').value;
+      const notes = document.getElementById('input-notes').value.trim();
+
+      if (!date || !time) {
+        showToast('Please select a date and time');
+        return;
+      }
+
+      const payload = {
+        id: editingId || `log_${Date.now()}`,
+        date,
+        time,
+        bristol: selectedBristol,
+        color: selectedColor,
+        urgency: selectedUrgency,
+        effort: [...selectedEffort],
+        notes,
+      };
+
+      if (editingId) {
+        entries = entries.map(e => (e.id === editingId ? payload : e));
+        showToast('Entry updated');
+      } else {
+        entries.push(payload);
+        showToast('Entry logged!');
+      }
+
+      sortEntries();
+      saveEntries();
+      resetForm();
+      refreshUI();
+    }
+
+    function sortEntries() {
+      entries.sort((a, b) => `${b.date}T${b.time}`.localeCompare(`${a.date}T${a.time}`));
+    }
+
+    function resetForm() {
+      editingId = null;
+      selectedBristol = 4;
+      selectedColor = 'Brown';
+      selectedUrgency = 'Low';
+      selectedEffort = ['Easy'];
+      document.getElementById('input-notes').value = '';
+      setDateTimeNow();
+      document.getElementById('btn-submit-text').textContent = 'Log Entry';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      renderBristolButtons();
+      renderColorPills();
+      renderUrgencyButtons();
+      renderEffortButtons();
+    }
+
+    function startEdit(id) {
+      const entry = entries.find(e => e.id === id);
+      if (!entry) return;
+      editingId = id;
+      document.getElementById('input-date').value = entry.date;
+      document.getElementById('input-time').value = entry.time;
+      selectedBristol = entry.bristol;
+      selectedColor = entry.color;
+      selectedUrgency = entry.urgency;
+      selectedEffort = Array.isArray(entry.effort) ? [...entry.effort] : [];
+      document.getElementById('input-notes').value = entry.notes || '';
+      document.getElementById('btn-submit-text').textContent = 'Update Entry';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
+      renderBristolButtons();
+      renderColorPills();
+      renderUrgencyButtons();
+      renderEffortButtons();
+      switchTab('log');
+    }
+
+    function deleteEntry(id) {
+      openConfirmModal('Delete entry?', 'Remove this log entry permanently?', () => {
+        entries = entries.filter(e => e.id !== id);
+        saveEntries();
+        refreshUI();
+        showToast('Entry deleted');
+      });
+    }
+
+    // ==================== DASHBOARD & ANALYTICS ====================
+    function refreshUI() {
+      document.getElementById('header-count').textContent = `${entries.length} ${entries.length === 1 ? 'log' : 'logs'}`;
+      renderDashboard();
+      renderExportPreview();
+    }
+
+    function getStats() {
+      const total = entries.length;
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+      const urgencyCounts = { Low: 0, Medium: 0, High: 0 };
+      const months = new Set();
+
+      entries.forEach(e => {
+        counts[e.bristol] = (counts[e.bristol] || 0) + 1;
+        urgencyCounts[e.urgency] = (urgencyCounts[e.urgency] || 0) + 1;
+        if (e.date) months.add(e.date.slice(0, 7));
+      });
+
+      const healthyCount = (counts[3] || 0) + (counts[4] || 0);
+      const healthyPct = total ? Math.round((healthyCount / total) * 100) : 0;
+      const monthlyAvg = months.size ? (total / months.size).toFixed(1) : '0';
+
+      let mostCommon = null;
+      let maxCount = 0;
+      for (let t = 1; t <= 7; t++) {
+        if (counts[t] > maxCount) {
+          maxCount = counts[t];
+          mostCommon = t;
+        }
+      }
+
+      return { total, counts, urgencyCounts, healthyPct, monthlyAvg, mostCommon };
+    }
+
+    function renderDashboard() {
+      const { total, counts, healthyPct, monthlyAvg, mostCommon } = getStats();
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-healthy').textContent = `${healthyPct}%`;
+      document.getElementById('stat-monthly').textContent = monthlyAvg;
+      document.getElementById('stat-common').textContent = mostCommon ? `Type ${mostCommon}` : '—';
+
+      // Bristol Bar Chart
+      const chart = document.getElementById('bristol-chart');
+      const maxVal = Math.max(1, ...Object.values(counts));
+      chart.innerHTML = BRISTOL_TYPES.map(b => {
+        const val = counts[b.type] || 0;
+        const pct = Math.round((val / maxVal) * 100);
+        const isIdeal = b.type === 3 || b.type === 4;
+        return `
+          <div class="flex items-center gap-2.5 text-xs">
+            <span class="w-12 font-semibold text-stone-600 dark:text-stone-400">Type ${b.type}</span>
+            <div class="flex-1 h-5 bg-stone-100 dark:bg-stone-800 rounded-lg overflow-hidden">
+              <div class="h-full rounded-lg transition-all duration-300 ${isIdeal ? 'bg-emerald-500' : 'bg-stone-400 dark:bg-stone-600'}" style="width: ${val ? Math.max(4, pct) : 0}%"></div>
+            </div>
+            <span class="w-6 text-right font-bold tabular-nums">${val}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Recent Entries
+      const list = document.getElementById('entries-list');
+      document.getElementById('recent-count').textContent = `${total} ${total === 1 ? 'entry' : 'entries'}`;
+      if (!total) {
+        list.innerHTML = `
+          <div class="text-center py-8 text-stone-400 text-xs">
+            <p class="font-medium">No logs yet.</p>
+            <p class="mt-1">Tap <span class="text-emerald-600 font-semibold">Quick Log</span> or load sample data from Export.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = entries.slice(0, 25).map(e => {
+        const b = BRISTOL_TYPES.find(item => item.type === e.bristol);
+        const colorObj = COLORS.find(c => c.name === e.color) || COLORS[0];
+        return `
+          <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/60 dark:border-stone-700/60 flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${b.badge}">Type ${e.bristol}</span>
+                <span class="inline-flex items-center gap-1 text-[11px] font-medium text-stone-600 dark:text-stone-300">
+                  <span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${colorObj.hex}"></span>${e.color}
+                </span>
+                <span class="text-[11px] text-stone-400">• ${e.urgency} urgency</span>
+              </div>
+              <div class="text-xs font-semibold text-stone-800 dark:text-stone-200">${e.date} at ${e.time}</div>
+              ${e.effort && e.effort.length ? `<div class="text-[11px] text-stone-500 dark:text-stone-400">Effort: ${e.effort.join(', ')}</div>` : ''}
+              ${e.notes ? `<div class="text-xs text-stone-600 dark:text-stone-300 italic">"${escapeHtml(e.notes)}"</div>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="startEdit('${e.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-emerald-600 hover:bg-stone-200/60 dark:hover:bg-stone-700 transition" aria-label="Edit">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+              </button>
+              <button onclick="deleteEntry('${e.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-rose-600 hover:bg-stone-200/60 dark:hover:bg-stone-700 transition" aria-label="Delete">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== EXPORT FOR CHAT ANALYSIS ====================
+    function generateMarkdownReport() {
+      if (!entries.length) {
+        return 'No entries logged yet. Log a few entries or click "Load Sample Data" to generate a report.';
+      }
+      const { total, counts, urgencyCounts, healthyPct, monthlyAvg, mostCommon } = getStats();
+      const sortedDates = entries.map(e => e.date).sort();
+      const dateRange = `${sortedDates[0]} to ${sortedDates[sortedDates.length - 1]}`;
+
+      const bristolLines = BRISTOL_TYPES.map(b => `- Type ${b.type} (${b.status}): ${counts[b.type] || 0}`).join('\n');
+      const entryLines = entries.map(e => {
+        const effortStr = e.effort && e.effort.length ? e.effort.join('/') : '—';
+        const noteStr = e.notes ? ` | Notes: ${e.notes}` : '';
+        return `- ${e.date} ${e.time} | Type ${e.bristol} | ${e.color} | Urgency: ${e.urgency} | Effort: ${effortStr}${noteStr}`;
+      }).join('\n');
+
+      return `### 2027 Log — Digestive Health Summary
+Please analyze these logs for patterns, consistency, hydration/fiber clues, and notable triggers.
+
+**Overview**
+- Date Range: ${dateRange}
+- Total Entries: ${total}
+- Monthly Average: ${monthlyAvg} logs/month
+- Healthy Range (Types 3–4): ${healthyPct}%
+- Most Common Bristol Type: Type ${mostCommon || 'N/A'}
+
+**Bristol Scale Distribution**
+${bristolLines}
+
+**Urgency Breakdown**
+- Low: ${urgencyCounts.Low}
+- Medium: ${urgencyCounts.Medium}
+- High: ${urgencyCounts.High}
+
+**Full Log Entries**
+${entryLines}`;
+    }
+
+    function renderExportPreview() {
+      document.getElementById('export-preview').value = generateMarkdownReport();
+    }
+
+    function copySummaryForChat() {
+      const textarea = document.getElementById('export-preview');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      showToast(ok ? 'Copied! Paste into Gemini chat.' : 'Press Ctrl+C / Copy to copy preview');
+    }
+
+    function downloadCSV() {
+      if (!entries.length) {
+        showToast('No entries to download');
+        return;
+      }
+      const header = ['Date', 'Time', 'Bristol_Type', 'Color', 'Urgency', 'Effort', 'Notes'];
+      const rows = entries.map(e => [
+        e.date,
+        e.time,
+        e.bristol,
+        `"${e.color}"`,
+        e.urgency,
+        `"${(e.effort || []).join(', ')}"`,
+        `"${(e.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2027_log_export_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded');
+    }
+
+    function loadSampleData() {
+      const sample = [
+        { id: 's1', date: '2027-01-02', time: '08:15', bristol: 4, color: 'Brown', urgency: 'Low', effort: ['Easy'], notes: 'Morning coffee, good hydration' },
+        { id: 's2', date: '2027-01-03', time: '09:05', bristol: 3, color: 'Dark Brown', urgency: 'Low', effort: ['Easy'], notes: 'Oatmeal breakfast' },
+        { id: 's3', date: '2027-01-04', time: '21:30', bristol: 6, color: 'Light Brown', urgency: 'High', effort: ['Easy'], notes: 'Spicy chili dinner' },
+        { id: 's4', date: '2027-01-06', time: '07:50', bristol: 2, color: 'Dark Brown', urgency: 'Low', effort: ['Straining'], notes: 'Low water yesterday, travel day' },
+        { id: 's5', date: '2027-01-07', time: '08:40', bristol: 4, color: 'Brown', urgency: 'Low', effort: ['Easy'], notes: 'Extra fiber + water' },
+        { id: 's6', date: '2027-01-08', time: '14:20', bristol: 5, color: 'Brown', urgency: 'Medium', effort: ['Easy'], notes: 'Iced coffee after lunch' },
+        { id: 's7', date: '2027-01-09', time: '08:10', bristol: 4, color: 'Brown', urgency: 'Low', effort: ['Easy'], notes: 'Hydrated, felt great' },
+      ];
+      entries = sample;
+      sortEntries();
+      saveEntries();
+      refreshUI();
+      showToast('Loaded 7 sample 2027 entries');
+      switchTab('dashboard');
+    }
+
+    // ==================== UTILITIES ====================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function openConfirmModal(title, desc, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modal.classList.remove('hidden');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        document.getElementById('modal-cancel').onclick = null;
+        document.getElementById('modal-confirm').onclick = null;
+      };
+      document.getElementById('modal-cancel').onclick = cleanup;
+      document.getElementById('modal-confirm').onclick = () => {
+        onConfirm();
+        cleanup();
+      };
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
